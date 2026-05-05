@@ -1,7 +1,7 @@
 {
   "BigGAN": 0,
-  "DCGAN": 1,
-  "SNGAN": 2,
+  "CycleGAN": 1,
+  "StarGAN": 2,
   "StyleGAN": 3,
   "real": 4
 }

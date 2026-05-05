@@ -98,6 +98,22 @@ def get_transforms(split='train', resolution=128):
         ])
 
 
+class TransformDataset(Dataset):
+    def __init__(self, subset, transform):
+        self.subset = subset
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.subset)
+
+    def __getitem__(self, idx):
+        img_path, label = self.subset.dataset.samples[self.subset.indices[idx]]
+        img = Image.open(img_path).convert('RGB')
+        if self.transform is not None:
+            img = self.transform(img)
+        return img, label
+
+
 def get_data_loaders(data_root, batch_size=32, resolution=128, val_ratio=0.2, num_workers=4, seed=1000):
     full_dataset = GANImageDataset(data_root, transform=None)
 
@@ -115,21 +131,6 @@ def get_data_loaders(data_root, batch_size=32, resolution=128, val_ratio=0.2, nu
 
     train_dataset = Subset(full_dataset, train_indices)
     val_dataset = Subset(full_dataset, val_indices)
-
-    class TransformDataset(Dataset):
-        def __init__(self, subset, transform):
-            self.subset = subset
-            self.transform = transform
-
-        def __len__(self):
-            return len(self.subset)
-
-        def __getitem__(self, idx):
-            img_path, label = self.subset.dataset.samples[self.subset.indices[idx]]
-            img = Image.open(img_path).convert('RGB')
-            if self.transform is not None:
-                img = self.transform(img)
-            return img, label
 
     train_dataset = TransformDataset(train_dataset, train_transform)
     val_dataset = TransformDataset(val_dataset, val_transform)
