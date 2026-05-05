@@ -1,10 +1,10 @@
 DATA:
   name: "ImageNet"
   img_size: 128
-  num_classes: 1
+  num_classes: 1000
 MODEL:
-  g_cond_mtd: "W/O"
-  d_cond_mtd: "W/O"
+  g_cond_mtd: "cBN"
+  d_cond_mtd: "PD"
   apply_d_sn: True
 LOSS:
   adv_loss: "hinge"

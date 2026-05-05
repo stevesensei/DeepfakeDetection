@@ -1,0 +1,63 @@
+2026-05-05 23:43:10,870 - train - INFO - Config: {
+  "data_root": "datasets",
+  "output_dir": "dist",
+  "epochs": 100,
+  "batch_size": 32,
+  "lr": 0.001,
+  "val_ratio": 0.2,
+  "seed": 1000,
+  "num_workers": 4,
+  "resume": null,
+  "resolution": 128,
+  "fmap_base": 1024,
+  "fmap_max": 512,
+  "fmap_decay": 1.0,
+  "latent_res": -1,
+  "mode": "postpool",
+  "switching_res": 4,
+  "mbstd_group_size": 0,
+  "gpu": 0,
+  "device": "cuda:0"
+}
+2026-05-05 23:43:10,870 - train - INFO - Loading dataset...
+2026-05-05 23:43:10,901 - train - INFO - Number of classes: 5
+2026-05-05 23:43:10,901 - train - INFO - Class mapping: {'BigGAN': 0, 'DCGAN': 1, 'SNGAN': 2, 'StyleGAN': 3, 'real': 4}
+2026-05-05 23:43:11,079 - train - INFO - Model: C_patch
+2026-05-05 23:43:11,079 - train - INFO - Total parameters: 8,913,797
+2026-05-05 23:43:11,080 - train - INFO - Trainable parameters: 8,913,797
+2026-05-05 23:43:11,080 - train - INFO - C_patch(
+  (layers): ModuleList(
+    (0): EqualizedConv2d()
+    (1): LeakyReLU(negative_slope=0.2)
+    (2): EqualizedConv2d()
+    (3): LeakyReLU(negative_slope=0.2)
+    (4): Downscale2d()
+    (5): EqualizedConv2d()
+    (6): LeakyReLU(negative_slope=0.2)
+    (7): EqualizedConv2d()
+    (8): LeakyReLU(negative_slope=0.2)
+    (9): Downscale2d()
+    (10): EqualizedConv2d()
+    (11): LeakyReLU(negative_slope=0.2)
+    (12): EqualizedConv2d()
+    (13): LeakyReLU(negative_slope=0.2)
+    (14): Downscale2d()
+    (15): EqualizedConv2d()
+    (16): LeakyReLU(negative_slope=0.2)
+    (17): EqualizedConv2d()
+    (18): LeakyReLU(negative_slope=0.2)
+    (19): Downscale2d()
+    (20): EqualizedConv2d()
+    (21): LeakyReLU(negative_slope=0.2)
+    (22): EqualizedConv2d()
+    (23): LeakyReLU(negative_slope=0.2)
+    (24): Downscale2d()
+    (25): EqualizedConv2d()
+    (26): LeakyReLU(negative_slope=0.2)
+    (27): Flatten(start_dim=1, end_dim=-1)
+    (28): EqualizedLinear()
+    (29): LeakyReLU(negative_slope=0.2)
+    (30): EqualizedLinear()
+  )
+)
+2026-05-05 23:43:11,080 - train - INFO - Starting training...

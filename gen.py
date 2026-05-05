@@ -18,14 +18,6 @@ BATCH_SIZE = 20
 # =========================
 
 GAN_MODELS = {
-    "StyleGAN": {
-        "cfg": "configs/StyleGAN2.yaml",
-        "ckpt": "checkpoints/stylegan2"
-    },
-    "DCGAN": {
-        "cfg": "configs/DCGAN.yaml",
-        "ckpt": "checkpoints/dcgan"
-    },
     "SNGAN": {
         "cfg": "configs/SNGAN.yaml",
         "ckpt": "checkpoints/sngan"
@@ -33,6 +25,14 @@ GAN_MODELS = {
     "BigGAN": {
         "cfg": "configs/BIGGAN.yaml",
         "ckpt": "checkpoints/biggan"
+    },
+    "StyleGAN": {
+        "cfg": "configs/StyleGAN2.yaml",
+        "ckpt": "checkpoints/stylegan2"
+    },
+    "DCGAN": {
+        "cfg": "configs/DCGAN.yaml",
+        "ckpt": "checkpoints/dcgan"
     }
 }
 
