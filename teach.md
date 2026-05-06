@@ -54,13 +54,13 @@
 
 构建一个**多分类器**，输入一张 128×128 的图片，输出这张图片最可能来自哪个源头。分类类别包括：
 
-| 类别 | 说明 |
-|------|------|
-| `real/` | 真实图片 |
+| 类别          | 说明             |
+| ----------- | -------------- |
+| `real/`     | 真实图片           |
 | `StyleGAN/` | StyleGAN 生成的图片 |
-| `DCGAN/` | DCGAN 生成的图片 |
-| `SNGAN/` | SNGAN 生成的图片 |
-| `BigGAN/` | BigGAN 生成的图片 |
+| `DCGAN/`    | DCGAN 生成的图片    |
+| `SNGAN/`    | SNGAN 生成的图片    |
+| `BigGAN/`   | BigGAN 生成的图片   |
 
 ### 技术路线
 
@@ -96,13 +96,13 @@ CNN 是处理图片最常用的网络结构。它的核心操作是**卷积**—
 
 **关键概念一览：**
 
-| 概念 | 通俗解释 |
-|------|---------|
-| 卷积层（Conv2d） | 用小窗口扫描图片，提取边缘、纹理等局部特征 |
-| 池化层（Pool） | 缩小图片尺寸，保留最重要的信息 |
-| 全连接层（Linear/Dense） | 将所有特征综合起来，输出最终判断 |
-| 激活函数（LeakyReLU） | 给网络加入非线性，让它能学习复杂关系 |
-| 特征图（Feature Map） | 卷积层的输出，可以理解为一层"特征检测器" |
+| 概念                 | 通俗解释                  |
+| ------------------ | --------------------- |
+| 卷积层（Conv2d）        | 用小窗口扫描图片，提取边缘、纹理等局部特征 |
+| 池化层（Pool）          | 缩小图片尺寸，保留最重要的信息       |
+| 全连接层（Linear/Dense） | 将所有特征综合起来，输出最终判断      |
+| 激活函数（LeakyReLU）    | 给网络加入非线性，让它能学习复杂关系    |
+| 特征图（Feature Map）   | 卷积层的输出，可以理解为一层"特征检测器" |
 
 **为什么需要缩小图片？** 初始图片 128×128 太大了，包含太多细节。通过多次"卷积+池化"，图片尺寸逐渐缩小（128→64→32→16→8→4），但每层的特征图数量增加（3→16→32→64→128→256→512），相当于从"看细节"变成"看整体"。
 
@@ -118,27 +118,27 @@ CNN 是处理图片最常用的网络结构。它的核心操作是**卷积**—
 
 **关键术语：**
 
-| 术语 | 含义 |
-|------|------|
-| Epoch | 把整个训练集遍历一遍 |
-| Batch | 一次处理的图片数量（如 32 张） |
-| 学习率（Learning Rate） | 每次调参的步长大小 |
-| 损失函数 | 衡量"预测多离谱"的数学公式 |
-| 过拟合 | 模型在训练集上表现好、但在新数据上表现差 |
-| 验证集 | 不参与训练的数据，用来检测是否过拟合 |
+| 术语                 | 含义                   |
+| ------------------ | -------------------- |
+| Epoch              | 把整个训练集遍历一遍           |
+| Batch              | 一次处理的图片数量（如 32 张）    |
+| 学习率（Learning Rate） | 每次调参的步长大小            |
+| 损失函数               | 衡量"预测多离谱"的数学公式       |
+| 过拟合                | 模型在训练集上表现好、但在新数据上表现差 |
+| 验证集                | 不参与训练的数据，用来检测是否过拟合   |
 
 ### 2.5 TensorFlow 与 PyTorch
 
 原始代码用 **TensorFlow**（Google 开发）写的。我们需要改写成 **PyTorch**（Meta 开发）。两者都是深度学习框架，但写法不同：
 
-| 对比项 | TensorFlow (原版) | PyTorch (我们) |
-|--------|-------------------|----------------|
-| 网络定义方式 | 函数式（先用公式定义计算图，再运行） | 面向对象（定义一个 `nn.Module` 类） |
-| 数据格式 | NCHW（批次、通道、高、宽） | NCHW（相同） |
-| 会话机制 | 需要 `tf.Session()` 来运行 | 直接执行，无需会话 |
-| 权重初始化 | `use_wscale`（Equalized LR） | 我们手动复现了相同的初始化方式 |
-| 下采样 | `tf.nn.avg_pool` | `nn.AvgPool2d` |
-| 卷积填充 | `REFLECT` 模式 | `nn.ReflectionPad2d` |
+| 对比项    | TensorFlow (原版)            | PyTorch (我们)             |
+| ------ | -------------------------- | ------------------------ |
+| 网络定义方式 | 函数式（先用公式定义计算图，再运行）         | 面向对象（定义一个 `nn.Module` 类） |
+| 数据格式   | NCHW（批次、通道、高、宽）            | NCHW（相同）                 |
+| 会话机制   | 需要 `tf.Session()` 来运行      | 直接执行，无需会话                |
+| 权重初始化  | `use_wscale`（Equalized LR） | 我们手动复现了相同的初始化方式          |
+| 下采样    | `tf.nn.avg_pool`           | `nn.AvgPool2d`           |
+| 卷积填充   | `REFLECT` 模式               | `nn.ReflectionPad2d`     |
 
 ---
 
@@ -165,14 +165,14 @@ DeepfakeDetection/
 
 **各文件职责一句话总结：**
 
-| 文件 | 一句话说明 |
-|------|-----------|
+| 文件                    | 一句话说明                                                     |
+| --------------------- | --------------------------------------------------------- |
 | `equalized_layers.py` | 定义了三种自定义层：带反射填充+wscale 初始化的卷积层、带 wscale 初始化的全连接层、平均池化下采样层 |
-| `model.py` | 用上面定义的层，按照原论文架构，组装出完整的 C_patch 分类网络 |
-| `dataset.py` | 负责从磁盘读取图片，分配标签，做预处理，然后交给训练脚本使用 |
-| `train.py` | 把数据喂给模型，计算损失，更新参数，循环往复直到模型学好 |
-| `test.py` | 加载训练好的模型，对新的图片做分类判断 |
-| `utils.py` | 一些被多个脚本共用的辅助函数 |
+| `model.py`            | 用上面定义的层，按照原论文架构，组装出完整的 C_patch 分类网络                       |
+| `dataset.py`          | 负责从磁盘读取图片，分配标签，做预处理，然后交给训练脚本使用                            |
+| `train.py`            | 把数据喂给模型，计算损失，更新参数，循环往复直到模型学好                              |
+| `test.py`             | 加载训练好的模型，对新的图片做分类判断                                       |
+| `utils.py`            | 一些被多个脚本共用的辅助函数                                            |
 
 ---
 
@@ -201,13 +201,13 @@ class EqualizedConv2d(nn.Module):
 
 **参数说明：**
 
-| 参数 | 含义 | 示例值 |
-|------|------|--------|
-| `in_channels` | 输入特征图的通道数 | 3（RGB图片）/ 32（中间层） |
-| `out_channels` | 输出特征图的通道数 | 16 / 64 / 512 |
-| `kernel_size` | 卷积核的大小 | 3（3×3卷积）/ 1（1×1卷积） |
-| `gain` | He 初始化中的增益系数 | √2（ReLU/LeakyReLU 后） / 1（输出层） |
-| `use_wscale` | 是否使用等化学习率 | True |
+| 参数             | 含义           | 示例值                           |
+| -------------- | ------------ | ----------------------------- |
+| `in_channels`  | 输入特征图的通道数    | 3（RGB图片）/ 32（中间层）             |
+| `out_channels` | 输出特征图的通道数    | 16 / 64 / 512                 |
+| `kernel_size`  | 卷积核的大小       | 3（3×3卷积）/ 1（1×1卷积）            |
+| `gain`         | He 初始化中的增益系数 | √2（ReLU/LeakyReLU 后） / 1（输出层） |
+| `use_wscale`   | 是否使用等化学习率    | True                          |
 
 ```python
         fan_in = in_channels * kernel_size * kernel_size
@@ -217,6 +217,7 @@ class EqualizedConv2d(nn.Module):
 `fan_in` 是"扇入数"——一个输出神经元连接多少个输入神经元。对于卷积层，`fan_in = 输入通道数 × 核高 × 核宽`。
 
 `wscale` 就是等化学习率的缩放系数。例如一个 3→16 的 3×3 卷积：
+
 - `fan_in = 3 × 3 × 3 = 27`
 - `wscale = √2 / √27 ≈ 0.272`
 
@@ -266,11 +267,11 @@ class EqualizedLinear(nn.Module):
     def __init__(self, in_features, out_features, gain=np.sqrt(2), use_wscale=True):
 ```
 
-| 参数 | 含义 |
-|------|------|
-| `in_features` | 输入特征数（如 8192 = 512通道 × 4 × 4 空间尺寸） |
-| `out_features` | 输出特征数（如 512 或 num_classes） |
-| `gain` | 增益（隐藏层用 √2，最终输出层用 1） |
+| 参数             | 含义                                 |
+| -------------- | ---------------------------------- |
+| `in_features`  | 输入特征数（如 8192 = 512通道 × 4 × 4 空间尺寸） |
+| `out_features` | 输出特征数（如 512 或 num_classes）         |
+| `gain`         | 增益（隐藏层用 √2，最终输出层用 1）               |
 
 ```python
         fan_in = in_features
@@ -325,15 +326,15 @@ return tf.nn.avg_pool(x, ksize=[1,1,factor,factor], strides=[1,1,factor,factor],
 C_im = EasyDict(func='networks.C_patch', fmap_base=1024, fmap_max=512, latent_res=-1, mode='postpool', switching_res=4)
 ```
 
-| 参数 | 值 | 含义 |
-|------|------|------|
-| `fmap_base` | 1024 | 特征图数量的基础值 |
-| `fmap_max` | 512 | 特征图数量的上限 |
-| `latent_res` | -1 | -1 表示最终使用全连接层（而非全卷积） |
-| `mode` | `'postpool'` | 先卷积再池化（而非先池化再卷积） |
-| `switching_res` | 4 | 在什么分辨率切换下采样策略 |
-| `use_wscale` | True | 使用等化学习率 |
-| `mbstd_group_size` | 0 | 不使用小批量标准差层 |
+| 参数                 | 值            | 含义                   |
+| ------------------ | ------------ | -------------------- |
+| `fmap_base`        | 1024         | 特征图数量的基础值            |
+| `fmap_max`         | 512          | 特征图数量的上限             |
+| `latent_res`       | -1           | -1 表示最终使用全连接层（而非全卷积） |
+| `mode`             | `'postpool'` | 先卷积再池化（而非先池化再卷积）     |
+| `switching_res`    | 4            | 在什么分辨率切换下采样策略        |
+| `use_wscale`       | True         | 使用等化学习率              |
+| `mbstd_group_size` | 0            | 不使用小批量标准差层           |
 
 ### 5.2 nf 函数：特征图数量的计算规则
 
@@ -344,14 +345,14 @@ def nf(stage, fmap_base=1024, fmap_decay=1.0, fmap_max=512):
 
 这个函数决定了网络每一层有多少个特征图（通道数）。`stage` 从高层到低层递减：
 
-| stage | 计算 | 结果（fmap_base=1024, fmap_max=512） |
-|-------|------|------|
-| 6 | min(1024/64, 512) | **16** |
-| 5 | min(1024/32, 512) | **32** |
-| 4 | min(1024/16, 512) | **64** |
-| 3 | min(1024/8, 512) | **128** |
-| 2 | min(1024/4, 512) | **256** |
-| 1 | min(1024/2, 512) | **512** |
+| stage | 计算                | 结果（fmap_base=1024, fmap_max=512） |
+| ----- | ----------------- | -------------------------------- |
+| 6     | min(1024/64, 512) | **16**                           |
+| 5     | min(1024/32, 512) | **32**                           |
+| 4     | min(1024/16, 512) | **64**                           |
+| 3     | min(1024/8, 512)  | **128**                          |
+| 2     | min(1024/4, 512)  | **256**                          |
+| 1     | min(1024/2, 512)  | **512**                          |
 
 **直观理解：** 随着图片尺寸缩小（分辨率降低），特征图数量增加——这是 CNN 的经典设计。低分辨率时"看整体"，需要更多通道来捕捉高级语义。
 
@@ -367,14 +368,14 @@ class C_patch(nn.Module):
                  use_wscale=True, mbstd_group_size=0, fused_scale=False):
 ```
 
-| 参数 | 默认值 | 含义 |
-|------|--------|------|
-| `num_channels` | 3 | 输入图片通道数（RGB=3） |
-| `resolution` | 128 | 输入图片分辨率 |
-| `label_size` | 0（运行时设为类别数） | 输出类别数 |
-| `latent_res` | -1 | 潜在空间分辨率。-1 表示用全连接头 |
-| `mode` | `'postpool'` | 下采样模式 |
-| `switching_res` | 4 | 切换分辨率的阈值 |
+| 参数              | 默认值          | 含义                 |
+| --------------- | ------------ | ------------------ |
+| `num_channels`  | 3            | 输入图片通道数（RGB=3）     |
+| `resolution`    | 128          | 输入图片分辨率            |
+| `label_size`    | 0（运行时设为类别数）  | 输出类别数              |
+| `latent_res`    | -1           | 潜在空间分辨率。-1 表示用全连接头 |
+| `mode`          | `'postpool'` | 下采样模式              |
+| `switching_res` | 4            | 切换分辨率的阈值           |
 
 #### 关键的 log2 计算
 
@@ -385,6 +386,7 @@ self.switching_res_log2 = int(np.log2(switching_res))  # 4 → 2
 ```
 
 在使用 128×128 图片、`latent_res=-1`、`switching_res=4` 的配置下：
+
 - `resolution_log2 = 7`（因为 2⁷ = 128）
 - `latent_res_log2 = 2`（因为 2² = 4，即最终的 4×4 特征图）
 - `switching_res_log2 = 2`（因为 2² = 4）
@@ -506,6 +508,7 @@ datasets/
 ```
 
 **关键规则：**
+
 - 每个直接子文件夹名就是类别名
 - 只扫描子文件夹下的直接图片文件，不递归进入更深层的子目录
 - 支持的图片格式：`.jpg`, `.jpeg`, `.png`, `.bmp`, `.tiff`, `.webp`
@@ -524,6 +527,7 @@ def scan_dataset(data_root):
 ```
 
 这段代码做的事情：
+
 1. 列出 `data_root` 下的所有子目录
 2. 过滤掉没有图片的空目录（比如还没放图片的 `real/` 目录）
 3. 按字母顺序排序，确保类别编号是稳定的
@@ -636,6 +640,7 @@ def load_checkpoint(filepath, device='cpu'):
 ```
 
 保存/加载训练状态。`state` 字典通常包含：
+
 - `epoch`：当前训练到第几轮
 - `model_state_dict`：模型参数
 - `optimizer_state_dict`：优化器状态
@@ -662,23 +667,23 @@ def setup_logger(name, log_file=None, level=logging.INFO):
 python train.py --data_root datasets --output_dir results --epochs 100 --batch_size 32 --lr 0.001
 ```
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `--data_root` | `datasets` | 数据目录路径 |
-| `--output_dir` | `results` | 输出目录（模型和日志） |
-| `--epochs` | 100 | 训练总轮数 |
-| `--batch_size` | 32 | 每批图片数 |
-| `--lr` | 0.001 | 学习率 |
-| `--val_ratio` | 0.2 | 验证集比例 |
-| `--seed` | 1000 | 随机种子 |
-| `--resume` | None | 从哪个 checkpoint 恢复训练 |
-| `--resolution` | 128 | 图片分辨率 |
-| `--fmap_base` | 1024 | 特征图基础数量 |
-| `--fmap_max` | 512 | 特征图最大数量 |
-| `--latent_res` | -1 | 潜在分辨率（-1=全连接头） |
-| `--mode` | `postpool` | 下采样模式 |
-| `--switching_res` | 4 | 分辨率切换阈值 |
-| `--gpu` | 0 | GPU 编号（-1 表示 CPU） |
+| 参数                | 默认值        | 说明                  |
+| ----------------- | ---------- | ------------------- |
+| `--data_root`     | `datasets` | 数据目录路径              |
+| `--output_dir`    | `results`  | 输出目录（模型和日志）         |
+| `--epochs`        | 100        | 训练总轮数               |
+| `--batch_size`    | 32         | 每批图片数               |
+| `--lr`            | 0.001      | 学习率                 |
+| `--val_ratio`     | 0.2        | 验证集比例               |
+| `--seed`          | 1000       | 随机种子                |
+| `--resume`        | None       | 从哪个 checkpoint 恢复训练 |
+| `--resolution`    | 128        | 图片分辨率               |
+| `--fmap_base`     | 1024       | 特征图基础数量             |
+| `--fmap_max`      | 512        | 特征图最大数量             |
+| `--latent_res`    | -1         | 潜在分辨率（-1=全连接头）      |
+| `--mode`          | `postpool` | 下采样模式               |
+| `--switching_res` | 4          | 分辨率切换阈值             |
+| `--gpu`           | 0          | GPU 编号（-1 表示 CPU）   |
 
 ### 8.2 训练循环详解
 
@@ -734,6 +739,7 @@ def validate(model, val_loader, criterion, device):
 3. **最终模型**（`final_model.pth`）：训练结束时保存
 
 每个保存文件包含：
+
 ```python
 {
     'epoch': 50,                     # 当前 epoch
@@ -759,6 +765,7 @@ python test.py --model_path results/best_model.pth --input_path test_image.png
 ```
 
 流程：
+
 1. 加载训练好的模型和类别映射
 2. 读取图片，转为 RGB，Resize 到 128×128
 3. 归一化到 [-1, 1]
@@ -877,6 +884,7 @@ python train.py --data_root datasets --output_dir results --resume results/check
 ### Q6: 如果类别图片数量非常不平衡怎么办？
 
 当前实现没有处理类别不平衡问题。如果某些类别图片很少，可以考虑：
+
 1. **过采样**：对少数类图片多采样几次
 2. **加权损失**：在 `CrossEntropyLoss` 中设置 `weight` 参数，给少数类更大的权重
 3. **数据增强**：对少数类做更多的随机翻转、颜色扰动等
@@ -886,6 +894,7 @@ python train.py --data_root datasets --output_dir results --resume results/check
 ### Q7: 训练需要多久？
 
 取决于硬件和数据量。以 8,913,797 个参数的模型在单 GTX 1080 Ti 上为例：
+
 - 每张图片大约 5ms（前向+反向）
 - 每个 batch（32张）约 160ms
 - 每轮 50,000 张图片约 50 个 batch，约 8 秒
@@ -900,6 +909,7 @@ python train.py --data_root datasets --output_dir results --resume results/check
 在训练时，`CrossEntropyLoss` 内部会自动做 softmax，所以直接传 logits 即可。
 
 在测试时，如果想看概率，需要手动做 softmax：
+
 ```python
 probs = torch.softmax(logits, dim=1)
 ```
