@@ -1,0 +1,260 @@
+{
+  "real_images": [
+    "real.jpg",
+    "real2.jpg",
+    "real3.jpg",
+    "real4.png"
+  ],
+  "fake_images": [
+    "000050.png",
+    "000051.png",
+    "000052.png",
+    "000053.png",
+    "000054.png",
+    "000055.png",
+    "002068.png",
+    "002070.png",
+    "002071.png",
+    "002072.png",
+    "0051.png",
+    "0052.png",
+    "0053.png",
+    "0054.png",
+    "fake.png"
+  ],
+  "total_processed": 190,
+  "real_detection": {
+    "BlockDrop": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ],
+    "GaussianNoise": [
+      "real",
+      "real",
+      "real",
+      "real"
+    ],
+    "JPEG35+Scale05+Drop": [
+      "real",
+      "real",
+      "StarGAN",
+      "StarGAN"
+    ],
+    "JPEG65+Scale075+Noise": [
+      "real",
+      "real",
+      "real",
+      "real"
+    ],
+    "JPEG95+Noise+Drop": [
+      "real",
+      "real",
+      "real",
+      "real"
+    ],
+    "JPEG_q35": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ],
+    "JPEG_q65": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ],
+    "JPEG_q95": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ],
+    "Scale_0.5": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ],
+    "Scale_0.75": [
+      "real",
+      "real",
+      "StarGAN",
+      "real"
+    ]
+  },
+  "fake_detection": {
+    "BlockDrop": [
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ],
+    "GaussianNoise": [
+      "real",
+      "real",
+      "StyleGAN",
+      "real",
+      "real",
+      "real",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "real",
+      "real",
+      "real",
+      "real",
+      "PGGAN"
+    ],
+    "JPEG35+Scale05+Drop": [
+      "StarGAN",
+      "StarGAN",
+      "StarGAN",
+      "StarGAN",
+      "real",
+      "real",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "real",
+      "StarGAN",
+      "real",
+      "StarGAN",
+      "PGGAN"
+    ],
+    "JPEG65+Scale075+Noise": [
+      "real",
+      "real",
+      "StyleGAN",
+      "real",
+      "real",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "real",
+      "real",
+      "real",
+      "real",
+      "PGGAN"
+    ],
+    "JPEG95+Noise+Drop": [
+      "real",
+      "real",
+      "StyleGAN",
+      "real",
+      "real",
+      "real",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "real",
+      "real",
+      "real",
+      "real",
+      "PGGAN"
+    ],
+    "JPEG_q35": [
+      "StyleGAN",
+      "real",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ],
+    "JPEG_q65": [
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ],
+    "JPEG_q95": [
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ],
+    "Scale_0.5": [
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ],
+    "Scale_0.75": [
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "PGGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "StyleGAN",
+      "PGGAN"
+    ]
+  }
+}
