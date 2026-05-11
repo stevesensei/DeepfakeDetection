@@ -1,6 +1,0 @@
-{
-  "PGGAN": 0,
-  "StarGAN": 1,
-  "StyleGAN": 2,
-  "real": 3
-}

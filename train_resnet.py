@@ -9,6 +9,9 @@ import torch.nn as nn
 from torch.optim import Adam
 from torch.optim.lr_scheduler import CosineAnnealingLR
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
 from model_resnet import build_resnet
 from dataset import GANImageDataset, get_data_loaders, get_transforms
@@ -92,6 +95,10 @@ def train_one_epoch(model, train_loader, criterion, optimizer, scheduler, device
     loss_meter = AverageMeter()
     acc_meter = AverageMeter()
 
+    batch_losses = []
+    batch_accs = []
+    batch_lrs = []
+
     for batch_idx, (images, labels) in enumerate(train_loader):
         images = images.to(device)
         labels = labels.to(device)
@@ -113,16 +120,21 @@ def train_one_epoch(model, train_loader, criterion, optimizer, scheduler, device
         correct = (preds == labels).float().sum().item()
         batch_acc = correct / labels.size(0)
 
+        current_lr = optimizer.param_groups[0]['lr']
+        batch_losses.append(loss.item())
+        batch_accs.append(batch_acc)
+        batch_lrs.append(current_lr)
+
         loss_meter.update(loss.item(), images.size(0))
         acc_meter.update(batch_acc, images.size(0))
 
         if (batch_idx + 1) % 50 == 0:
             logger.info(
                 f"Epoch [{epoch}] Batch [{batch_idx + 1}/{len(train_loader)}] "
-                f"Loss: {loss_meter.avg:.4f} Acc: {acc_meter.avg:.4f} LR: {optimizer.param_groups[0]['lr']:.6f}"
+                f"Loss: {loss_meter.avg:.4f} Acc: {acc_meter.avg:.4f} LR: {current_lr:.6f}"
             )
 
-    return loss_meter.avg, acc_meter.avg
+    return loss_meter.avg, acc_meter.avg, batch_losses, batch_accs, batch_lrs
 
 
 def validate(model, val_loader, criterion, device):
@@ -146,6 +158,167 @@ def validate(model, val_loader, criterion, device):
             acc_meter.update(batch_acc, images.size(0))
 
     return loss_meter.avg, acc_meter.avg
+
+
+def plot_training_curves(history, output_dir, epoch):
+    plt.rcParams['font.sans-serif'] = ['SimHei']
+    plt.rcParams['axes.unicode_minus'] = False
+
+    os.makedirs(output_dir, exist_ok=True)
+
+    epochs = history['epochs']
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+    # Accuracy Curve
+    ax = axes[0]
+    ax.plot(epochs, history['train_acc'], 'b-o', label='训练准确率', markersize=3)
+    ax.plot(epochs, history['val_acc'], 'r-o', label='验证准确率', markersize=3)
+    ax.set_xlabel('Epoch')
+    ax.set_ylabel('准确率')
+    ax.set_title('GAN分类器训练集与验证集准确率表')
+    ax.legend()
+    ax.grid(True, linestyle='--', alpha=0.7)
+
+    # Loss Curve
+    ax = axes[1]
+    ax.plot(epochs, history['train_loss'], 'b-o', label='训练损失', markersize=3)
+    ax.plot(epochs, history['val_loss'], 'r-o', label='验证损失', markersize=3)
+    ax.set_xlabel('Epoch')
+    ax.set_ylabel('损失')
+    ax.set_title('GAN分类器训练集与验证集损失表')
+    ax.legend()
+    ax.grid(True, linestyle='--', alpha=0.7)
+
+    # Learning Rate Schedule
+    ax = axes[2]
+    ax.plot(epochs, history['lr'], 'g-o', markersize=3)
+    ax.set_xlabel('Epoch')
+    ax.set_ylabel('学习率')
+    ax.set_title('GAN分类器学习率')
+    ax.grid(True, linestyle='--', alpha=0.7)
+
+    plt.tight_layout()
+    fig.savefig(os.path.join(output_dir, 'training_curves.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig)
+
+    # Individual high-res plots
+    # Accuracy
+    fig_acc, ax_acc = plt.subplots(figsize=(8, 6))
+    ax_acc.plot(epochs, history['train_acc'], 'b-o', label='Train Acc', markersize=4)
+    ax_acc.plot(epochs, history['val_acc'], 'r-o', label='Val Acc', markersize=4)
+    ax_acc.set_xlabel('Epoch')
+    ax_acc.set_ylabel('Accuracy')
+    ax_acc.set_title(f'Accuracy Curve (Epoch {epoch})')
+    ax_acc.legend()
+    ax_acc.grid(True, linestyle='--', alpha=0.7)
+    fig_acc.savefig(os.path.join(output_dir, 'accuracy_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_acc)
+
+    # Loss
+    fig_loss, ax_loss = plt.subplots(figsize=(8, 6))
+    ax_loss.plot(epochs, history['train_loss'], 'b-o', label='Train Loss', markersize=4)
+    ax_loss.plot(epochs, history['val_loss'], 'r-o', label='Val Loss', markersize=4)
+    ax_loss.set_xlabel('Epoch')
+    ax_loss.set_ylabel('Loss')
+    ax_loss.set_title(f'Loss Curve (Epoch {epoch})')
+    ax_loss.legend()
+    ax_loss.grid(True, linestyle='--', alpha=0.7)
+    fig_loss.savefig(os.path.join(output_dir, 'loss_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_loss)
+
+    # LR
+    fig_lr, ax_lr = plt.subplots(figsize=(8, 6))
+    ax_lr.plot(epochs, history['lr'], 'g-o', markersize=4)
+    ax_lr.set_xlabel('Epoch')
+    ax_lr.set_ylabel('Learning Rate')
+    ax_lr.set_title(f'Learning Rate Schedule (Epoch {epoch})')
+    ax_lr.grid(True, linestyle='--', alpha=0.7)
+    fig_lr.savefig(os.path.join(output_dir, 'lr_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_lr)
+
+
+def plot_batch_curves(batch_history, output_dir, epoch):
+    plt.rcParams['font.sans-serif'] = ['SimHei']
+    plt.rcParams['axes.unicode_minus'] = False
+
+    os.makedirs(output_dir, exist_ok=True)
+
+    steps = batch_history['steps']
+    batch_accs = batch_history['batch_accs']
+    batch_losses = batch_history['batch_losses']
+    batch_lrs = batch_history['batch_lrs']
+
+    step_epoch_map = batch_history['step_epoch_map']
+
+    # Batch Accuracy Curve
+    fig_acc, ax_acc = plt.subplots(figsize=(12, 6))
+    ax_acc.plot(steps, batch_accs, 'b-', linewidth=0.8, alpha=0.7, label='Batch Acc')
+    unique_epochs = sorted(set(step_epoch_map))
+    for ep in unique_epochs:
+        ep_steps = [s for s, e in zip(steps, step_epoch_map) if e == ep]
+        if ep_steps:
+            ax_acc.axvline(x=ep_steps[0], color='gray', linestyle='--', alpha=0.4, linewidth=0.8)
+            ax_acc.text(ep_steps[0], ax_acc.get_ylim()[1] * 0.02 + ax_acc.get_ylim()[0],
+                        f'Ep{ep}', fontsize=7, color='gray', alpha=0.6)
+    ax_acc.set_xlabel('Global Step')
+    ax_acc.set_ylabel('Accuracy')
+    ax_acc.set_title(f'Batch-Level Training Accuracy (up to Epoch {epoch})')
+    ax_acc.legend()
+    ax_acc.grid(True, linestyle='--', alpha=0.5)
+    fig_acc.savefig(os.path.join(output_dir, 'batch_accuracy_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_acc)
+
+    # Batch Loss Curve
+    fig_loss, ax_loss = plt.subplots(figsize=(12, 6))
+    ax_loss.plot(steps, batch_losses, 'b-', linewidth=0.8, alpha=0.7, label='Batch Loss')
+    for ep in unique_epochs:
+        ep_steps = [s for s, e in zip(steps, step_epoch_map) if e == ep]
+        if ep_steps:
+            ax_loss.axvline(x=ep_steps[0], color='gray', linestyle='--', alpha=0.4, linewidth=0.8)
+            ax_loss.text(ep_steps[0], ax_loss.get_ylim()[1] * 0.02 + ax_loss.get_ylim()[0],
+                         f'Ep{ep}', fontsize=7, color='gray', alpha=0.6)
+    ax_loss.set_xlabel('Global Step')
+    ax_loss.set_ylabel('Loss')
+    ax_loss.set_title(f'Batch-Level Training Loss (up to Epoch {epoch})')
+    ax_loss.legend()
+    ax_loss.grid(True, linestyle='--', alpha=0.5)
+    fig_loss.savefig(os.path.join(output_dir, 'batch_loss_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_loss)
+
+    # Batch LR Curve
+    fig_lr, ax_lr = plt.subplots(figsize=(12, 6))
+    ax_lr.plot(steps, batch_lrs, 'g-', linewidth=0.8, alpha=0.7)
+    ax_lr.set_xlabel('Global Step')
+    ax_lr.set_ylabel('Learning Rate')
+    ax_lr.set_title(f'Batch-Level Learning Rate Schedule (up to Epoch {epoch})')
+    ax_lr.grid(True, linestyle='--', alpha=0.5)
+    fig_lr.savefig(os.path.join(output_dir, 'batch_lr_curve.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig_lr)
+
+    # Combined batch-level plot
+    fig, axes = plt.subplots(1, 3, figsize=(24, 6))
+    axes[0].plot(steps, batch_accs, 'b-', linewidth=0.6, alpha=0.7)
+    axes[0].set_xlabel('Global Step')
+    axes[0].set_ylabel('Accuracy')
+    axes[0].set_title('Batch Accuracy')
+    axes[0].grid(True, linestyle='--', alpha=0.5)
+
+    axes[1].plot(steps, batch_losses, 'b-', linewidth=0.6, alpha=0.7)
+    axes[1].set_xlabel('Global Step')
+    axes[1].set_ylabel('Loss')
+    axes[1].set_title('Batch Loss')
+    axes[1].grid(True, linestyle='--', alpha=0.5)
+
+    axes[2].plot(steps, batch_lrs, 'g-', linewidth=0.6, alpha=0.7)
+    axes[2].set_xlabel('Global Step')
+    axes[2].set_ylabel('Learning Rate')
+    axes[2].set_title('Batch LR')
+    axes[2].grid(True, linestyle='--', alpha=0.5)
+
+    plt.tight_layout()
+    fig.savefig(os.path.join(output_dir, 'batch_curves.png'), dpi=150, bbox_inches='tight')
+    plt.close(fig)
 
 
 def main():
@@ -294,6 +467,25 @@ def main():
         else:
             logger.warning(f"Checkpoint not found: {args.resume}")
 
+    # History tracking
+    history = {
+        'epochs': [],
+        'train_loss': [],
+        'train_acc': [],
+        'val_loss': [],
+        'val_acc': [],
+        'lr': [],
+    }
+
+    batch_history = {
+        'steps': [],
+        'batch_losses': [],
+        'batch_accs': [],
+        'batch_lrs': [],
+        'step_epoch_map': [],
+    }
+    global_step = 0
+
     # Training loop
     logger.info("Starting training...")
     train_start_time = time.time()
@@ -301,10 +493,18 @@ def main():
     for epoch in range(start_epoch, args.epochs + 1):
         epoch_start_time = time.time()
 
-        train_loss, train_acc = train_one_epoch(
+        train_loss, train_acc, ep_batch_losses, ep_batch_accs, ep_batch_lrs = train_one_epoch(
             model, train_loader, criterion, optimizer, None, device, epoch, logger,
             grad_clip=args.grad_clip,
         )
+
+        for bl, ba, blr in zip(ep_batch_losses, ep_batch_accs, ep_batch_lrs):
+            global_step += 1
+            batch_history['steps'].append(global_step)
+            batch_history['batch_losses'].append(bl)
+            batch_history['batch_accs'].append(ba)
+            batch_history['batch_lrs'].append(blr)
+            batch_history['step_epoch_map'].append(epoch)
 
         # Step per-epoch scheduler
         if scheduler is not None and not step_scheduler_per_batch:
@@ -321,6 +521,18 @@ def main():
             f"LR: {optimizer.param_groups[0]['lr']:.6f} | "
             f"Time: {format_time(epoch_time)}"
         )
+
+        current_lr = optimizer.param_groups[0]['lr']
+        history['epochs'].append(epoch)
+        history['train_loss'].append(train_loss)
+        history['train_acc'].append(train_acc)
+        history['val_loss'].append(val_loss)
+        history['val_acc'].append(val_acc)
+        history['lr'].append(current_lr)
+
+        plot_training_curves(history, os.path.join(args.output_dir, 'curves'), epoch)
+
+        plot_batch_curves(batch_history, os.path.join(args.output_dir, 'curves'), epoch)
 
         # Save best model
         if val_acc > best_val_acc:
@@ -369,6 +581,13 @@ def main():
     }, os.path.join(args.output_dir, 'final_model.pth'))
 
     total_time = time.time() - train_start_time
+
+    with open(os.path.join(args.output_dir, 'training_history.json'), 'w') as f:
+        json.dump(history, f, indent=2)
+
+    with open(os.path.join(args.output_dir, 'batch_history.json'), 'w') as f:
+        json.dump(batch_history, f, indent=2)
+
     logger.info(f"Training complete. Total time: {format_time(total_time)}")
     logger.info(f"Best validation accuracy: {best_val_acc:.4f}")
 
